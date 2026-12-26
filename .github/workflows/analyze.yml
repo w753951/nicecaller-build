@@ -1,0 +1,49 @@
+name: analyze
+on:
+  workflow_dispatch:
+jobs:
+  analyze:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain
+        run: |
+          sw_vers
+          xcode-select -p
+          which otool nm lldb python3
+      - name: ObjC dump + slice disasm
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          bins=['ncpatch/NiceCaller.bin','ncpatch/NiceCaller.dylib','ncpatch/NiceCallerCore.dylib','ncpatch/NiceCallerUI.dylib']
+          keys=['tip_activing','activedok','Actived','unactived']
+          for b in bins:
+              try:
+                  obj=subprocess.run(['otool','-ov',b],capture_output=True,text=True)
+                  name=b.split('/')[-1]+'.objc.txt'
+                  open(name,'w').write(obj.stdout)
+                  print('== objc',b,len(obj.stdout))
+                  for i,l in enumerate(obj.stdout.splitlines()):
+                      if any(k in l for k in keys):
+                          print('OBJC HIT',b,i,l[:160])
+              except Exception as e: print('ERR objc',b,e)
+              try:
+                  dis=subprocess.run(['otool','-tvV',b],capture_output=True,text=True)
+                  name=b.split('/')[-1]+'.dis.txt'
+                  open(name,'w').write(dis.stdout)
+                  lines=dis.stdout.splitlines()
+                  print('== dis',b,len(lines),'lines')
+                  for i,l in enumerate(lines):
+                      if any(k in l for k in keys):
+                          print('DIS HIT',b,i,l[:160])
+                          print('\n'.join(lines[max(0,i-60):i+60])[:5000])
+              except Exception as e: print('ERR dis',b,e)
+          PY
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: analysis
+          path: |
+            *.objc.txt
+            *.dis.txt
+          retention-days: 1
