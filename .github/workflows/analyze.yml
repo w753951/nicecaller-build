@@ -7,8 +7,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: setup
         run: python3 -m pip install --quiet capstone
-      - name: analyze
-        run: python3 .github/analyze.py
+      - name: patch
+        run: python3 .github/patch_nicebar.py
       - uses: actions/upload-artifact@v4
         with:
           name: analysis
