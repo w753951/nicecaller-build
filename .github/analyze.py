@@ -77,7 +77,7 @@ for path in ['ncpatch/NiceCaller.bin','ncpatch/NiceCaller.dylib','ncpatch/NiceCa
             elif mn in ('adr',) and len(ops)==2 and ops[0].type==ARM64_OP_REG and ops[1].type==ARM64_OP_IMM:
                 if ops[1].imm in tmap:
                     print('HIT',ops[1].imm,ins.address,ins.mnemonic,ins.op_str)
-                    for j in range(max(0,i-25),min(len(insns),i+25)):
+                    for j in range(max(0,i-150),min(len(insns),i+150)):
                         out.write('%x: %s %s\n'%(insns[j].address,insns[j].mnemonic,insns[j].op_str))
                     out.write('\n')
             elif mn in ('add','adds','sub') and len(ops)==3 and ops[0].type==ARM64_OP_REG and ops[1].type==ARM64_OP_REG and ops[2].type==ARM64_OP_IMM:
@@ -88,7 +88,7 @@ for path in ['ncpatch/NiceCaller.bin','ncpatch/NiceCaller.dylib','ncpatch/NiceCa
                     if val in tmap:
                         out.write('HITADDR %x %s\n'%(val,ins.address))
                         print('HIT',hex(val),tmap[val],ins.address,mn,ins.op_str)
-                        for j in range(max(0,i-30),min(len(insns),i+30)):
+                        for j in range(max(0,i-150),min(len(insns),i+150)):
                             out.write('%x: %s %s\n'%(insns[j].address,insns[j].mnemonic,insns[j].op_str))
                         out.write('\n')
             elif mn in ('ldr',) and len(ops)>=2 and ops[0].type==ARM64_OP_REG and ops[1].type==ARM64_OP_MEM:
@@ -97,7 +97,7 @@ for path in ['ncpatch/NiceCaller.bin','ncpatch/NiceCaller.dylib','ncpatch/NiceCa
                     val=pages[m.base]+m.disp
                     if val in tmap:
                         print('HITLDR',hex(val),tmap[val],ins.address,mn,ins.op_str)
-                        for j in range(max(0,i-30),min(len(insns),i+30)):
+                        for j in range(max(0,i-150),min(len(insns),i+150)):
                             out.write('%x: %s %s\n'%(insns[j].address,insns[j].mnemonic,insns[j].op_str))
                         out.write('\n')
         out.close()
