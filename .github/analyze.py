@@ -69,7 +69,9 @@ for path in ['ncpatch/NiceCaller.bin','ncpatch/NiceCaller.dylib','ncpatch/NiceCa
         print(' disasm',len(insns))
         pages={}
         out=open('out/'+os.path.basename(path)+'.s%d.hits.txt'%si,'w')
+        full=open('out/'+os.path.basename(path)+'.s%d.dis.txt'%si,'w')
         for i,ins in enumerate(insns):
+            full.write('%x: %s %s\n'%(ins.address,ins.mnemonic,ins.op_str))
             ops=ins.operands
             mn=ins.mnemonic
             if mn=='adrp' and len(ops)==2 and ops[0].type==ARM64_OP_REG and ops[1].type==ARM64_OP_IMM:
@@ -100,4 +102,4 @@ for path in ['ncpatch/NiceCaller.bin','ncpatch/NiceCaller.dylib','ncpatch/NiceCa
                         for j in range(max(0,i-150),min(len(insns),i+150)):
                             out.write('%x: %s %s\n'%(insns[j].address,insns[j].mnemonic,insns[j].op_str))
                         out.write('\n')
-        out.close()
+        out.close(); full.close()
